@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全溫層揀貨自動化 現場觀察報告</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F1F3F1;
+    --panel:#FFFFFF;
+    --ink:#1A231F;
+    --ink-muted:#5B655F;
+    --line:#D7DCD4;
+    --water:#1C6E8C;
+    --water-tint:#E4EEF1;
+    --frozen:#33415F;
+    --frozen-tint:#E7EAF0;
+    --automation:#B85C25;
+    --automation-tint:#F7EADB;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  :focus-visible{outline:2px solid var(--automation);outline-offset:2px;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Noto Sans TC',sans-serif;
+    line-height:1.7;
+    margin:0;
+    padding:0;
+  }
+  .page{max-width:960px;margin:0 auto;padding:56px 24px 80px;}
+  .eyebrow{font-family:'Roboto Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);}
+  h1{font-size:clamp(26px,4vw,38px);font-weight:900;margin:10px 0 14px;letter-spacing:-0.01em;}
+  h2{font-size:21px;font-weight:700;margin:0;}
+  h3{font-size:16px;font-weight:700;margin:0 0 4px;}
+
+  .hero{border-bottom:1px solid var(--line);padding-bottom:32px;margin-bottom:48px;}
+  .hero-sub{color:var(--ink-muted);font-size:15px;max-width:640px;margin:0 0 8px;}
+  .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px;}
+  .meta-item{border-left:2px solid var(--line);padding-left:12px;}
+  .meta-label{font-family:'Roboto Mono',monospace;font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.08em;}
+  .meta-value{font-size:14px;margin-top:4px;font-weight:500;}
+
+  .automation-highlight{margin-bottom:60px;}
+  .automation-highlight .eyebrow{color:var(--automation);}
+  .automation-highlight h2{margin-top:8px;}
+  .highlight-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:22px;}
+  .highlight-card{background:var(--automation-tint);border:1px solid #E4C9A8;border-radius:var(--radius);padding:20px;}
+  .highlight-card .mech{font-family:'Roboto Mono',monospace;font-size:12px;color:var(--automation);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+  .highlight-card h3{color:#3A2210;}
+  .highlight-card .flow-line{margin-top:12px;font-size:13.5px;color:#4A3220;display:flex;flex-direction:column;gap:6px;}
+  .highlight-card .flow-line div{display:flex;gap:8px;align-items:flex-start;}
+  .highlight-card .tag{font-family:'Roboto Mono',monospace;font-size:10px;background:#fff;border-radius:4px;padding:1px 6px;flex:none;margin-top:2px;}
+
+  .zone{margin-bottom:68px;}
+  .zone-head{display:flex;align-items:baseline;gap:12px;margin-bottom:26px;border-bottom:2px solid currentColor;padding-bottom:12px;}
+  .zone-water .zone-head{color:var(--water);}
+  .zone-frozen .zone-head{color:var(--frozen);}
+  .zone-head .zone-num{font-family:'Roboto Mono',monospace;font-size:13px;letter-spacing:.08em;}
+  .zone-head h2{color:var(--ink);}
+  .zone-head .zone-tag{font-family:'Roboto Mono',monospace;font-size:12px;color:inherit;margin-left:auto;}
+
+  .zone-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;}
+  .steps{position:relative;padding-left:28px;}
+  .steps::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line);}
+  .step{position:relative;padding-bottom:22px;}
+  .step:last-child{padding-bottom:0;}
+  .step::before{content:'';position:absolute;left:-28px;top:2px;width:10px;height:10px;border-radius:2px;background:var(--panel);border:2px solid currentColor;}
+  .zone-water .step::before{color:var(--water);}
+  .zone-frozen .step::before{color:var(--frozen);}
+  .step-num{font-family:'Roboto Mono',monospace;font-size:11px;color:var(--ink-muted);}
+  .step h4{margin:2px 0 4px;font-size:14.5px;font-weight:700;}
+  .step p{margin:0;font-size:13.5px;color:var(--ink-muted);}
+
+  .side-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px;}
+  .side-panel h3{font-size:12px;font-family:'Roboto Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:12px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  table.glossary td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.glossary td:first-child{font-weight:700;width:34%;padding-right:8px;}
+  table.params td{padding:6px 0;border-bottom:1px solid var(--line);}
+  table.params td:first-child{color:var(--ink-muted);}
+  table.params td:last-child{text-align:right;font-family:'Roboto Mono',monospace;font-weight:500;}
+  table.glossary tr:last-child td, table.params tr:last-child td{border-bottom:none;}
+
+  .sub-flow-title{font-size:13px;font-weight:700;margin:32px 0 4px;color:var(--frozen);}
+  .sub-flow-note{font-size:12.5px;color:var(--ink-muted);margin-bottom:14px;}
+  .sub-flow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;}
+  .sub-flow .fbox{flex:1;min-width:140px;background:var(--frozen-tint);border:1px solid #C7CEDD;border-radius:8px;padding:12px;font-size:12.5px;}
+  .sub-flow .fbox b{display:block;font-size:13px;margin-bottom:4px;}
+  .sub-flow .fbox.split{display:flex;flex-direction:column;gap:8px;justify-content:center;}
+  .sub-flow .fbox.split .opt{border-top:1px dashed #C7CEDD;padding-top:8px;}
+  .sub-flow .fbox.split .opt:first-child{border-top:none;padding-top:0;}
+  .sub-flow .arrow{align-self:center;color:var(--ink-muted);font-family:'Roboto Mono',monospace;flex:none;font-size:14px;}
+
+  .synthesis{margin-bottom:40px;}
+  .synthesis .eyebrow{color:var(--automation);}
+  .synth-table{width:100%;border-collapse:collapse;margin-top:20px;font-size:13.5px;}
+  .synth-table th{text-align:left;font-family:'Roboto Mono',monospace;font-size:11px;text-transform:uppercase;color:var(--ink-muted);padding:8px 12px;border-bottom:1px solid var(--line);}
+  .synth-table td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  .synth-table td:first-child{font-weight:700;white-space:nowrap;}
+
+  footer{border-top:1px solid var(--line);padding-top:20px;font-size:12px;color:var(--ink-muted);font-family:'Roboto Mono',monospace;}
+
+  @media(max-width:720px){
+    .meta-grid{grid-template-columns:1fr;}
+    .highlight-grid{grid-template-columns:1fr;}
+    .zone-grid{grid-template-columns:1fr;}
+    .sub-flow{flex-direction:column;}
+    .sub-flow .arrow{transform:rotate(90deg);align-self:center;}
+    .synth-table td:first-child{white-space:normal;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="eyebrow">DC 現場觀察報告</div>
+    <h1>全溫層揀貨自動化 現場觀察</h1>
+    <p class="hero-sub">低溫水類與冷凍兩溫層的揀貨自動化設計，聚焦自動化設備如何簡化人工判斷與搬運步驟。</p>
+    <div class="meta-grid">
+      <div class="meta-item">
+        <div class="meta-label">觀察地點</div>
+        <div class="meta-value">統昶（冷鏈物流）</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">溫層範圍</div>
+        <div class="meta-value">低溫水類（冰溫）／冷凍</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">觀察方式</div>
+        <div class="meta-value">週末現場走訪筆記</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="automation-highlight">
+    <div class="eyebrow">自動化設備運用</div>
+    <h2>流程簡化重點</h2>
+    <div class="highlight-grid">
+
+      <div class="highlight-card">
+        <div class="mech">立鏢機器人・低溫水類</div>
+        <h3>機器人送箱，取代人員走動找店位</h3>
+        <div class="flow-line">
+          <div><span class="tag">傳統</span>人員拿箱在架位間走動揀貨、自行找店位</div>
+          <div><span class="tag">現況</span>人員固定站點播種，機器人負責搬箱進出播種站</div>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="mech">料盒自動倉・低溫水類</div>
+        <h3>依店別自動集貨，取代人工彙整</h3>
+        <div class="flow-line">
+          <div><span class="tag">傳統</span>人工需自行判斷、彙整同店所有箱體是否到齊</div>
+          <div><span class="tag">現況</span>系統自動判定理貨完成，整批出倉配合機械手臂堆疊</div>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="mech">海柔AGV補貨・冷凍</div>
+        <h3>觸發式自動補貨，取代人工巡架整補</h3>
+        <div class="flow-line">
+          <div><span class="tag">傳統</span>人工需巡架判斷缺貨、手動搬運整補</div>
+          <div><span class="tag">現況</span>架位箱數&lt;3自動觸發，AGV自動完成儲位到架位的補貨</div>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="mech">冰塊自動裝籃・冷凍</div>
+        <h3>拆單自動裝籃，取代人工計算分裝</h3>
+        <div class="flow-line">
+          <div><span class="tag">傳統</span>人工需計算整箱／零散比例並手動裝籃</div>
+          <div><span class="tag">現況</span>系統自動拆單，整箱依規格自動裝籃，僅零散包留人工揀</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="zone zone-water">
+    <div class="zone-head">
+      <span class="zone-num">ZONE 01</span>
+      <h2>低溫水類 － 立鏢機器人揀貨</h2>
+      <span class="zone-tag">10站 ×雙層</span>
+    </div>
+    <div class="zone-grid">
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h4>空箱進站‧斜擺定位</h4>
+          <p>每個小黃人代表一家店，一站最多同時服務8家店。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h4>單品播種</h4>
+          <p>人員固定站點，依系統指示逐店投入單一品項數量。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h4>滿箱判斷</h4>
+          <p>未滿則繼續播種；已滿則扶正箱體，按下滿箱按鈕。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <h4>送出輸送帶・shuttle暫存</h4>
+          <p>小黃人送箱上輸送帶進shuttle暫存，站台隨即補入下一空箱循環。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">05</div>
+          <h4>料盒自動倉依店別集貨</h4>
+          <p>依店別暫存各箱，判定同店理貨完成後整批出倉。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">06</div>
+          <h4>機械手臂堆疊</h4>
+          <p>目前一落一台烏龜車擺放，可考慮改為疊放在棧板上。</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="side-panel">
+          <h3>名詞釋義</h3>
+          <table class="glossary">
+            <tr><td>小黃人</td><td>代表單一店鋪的箱子，一個小黃人＝一家店</td></tr>
+            <tr><td>立鏢機器人</td><td>負責在播種站與暫存倉間搬運箱子的機器人</td></tr>
+            <tr><td>shuttle</td><td>箱子送出播種站後的中繼暫存區</td></tr>
+            <tr><td>料盒自動倉</td><td>依店別暫存各箱，到齊才整批送出的自動化倉儲</td></tr>
+            <tr><td>烏龜車</td><td>堆疊完成箱體的移動式承載車</td></tr>
+          </table>
+        </div>
+        <div class="side-panel">
+          <h3>關鍵參數</h3>
+          <table class="params">
+            <tr><td>站別配置</td><td>10站 × 雙層</td></tr>
+            <tr><td>單站服務店數</td><td>最多8家</td></tr>
+            <tr><td>人力估算</td><td>降低30–40%</td></tr>
+            <tr><td>堆疊現況</td><td>一落一台烏龜車</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="zone zone-frozen">
+    <div class="zone-head">
+      <span class="zone-num">ZONE 02</span>
+      <h2>冷凍 － DPS接力式理貨</h2>
+      <span class="zone-tag">雙層揀貨架</span>
+    </div>
+    <div class="zone-grid">
+      <div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">01</div>
+            <h4>進貨與庫存分流</h4>
+            <p>棧板倉進貨；零散需求品項拆箱轉入料箱，存放於海柔AGV管理的料箱庫區。</p>
+          </div>
+          <div class="step">
+            <div class="step-num">02</div>
+            <h4>DPS接力式理貨</h4>
+            <p>上下兩層作業線串接，人員依站接力完成揀貨；效率易受單站速度影響。</p>
+          </div>
+          <div class="step">
+            <div class="step-num">03</div>
+            <h4>雙層揀貨架補貨</h4>
+            <p>第一層A類整板傳統補貨；第二層B類由海柔AGV觸發補貨，架位箱數&lt;3箱時自動觸發。</p>
+          </div>
+          <div class="step">
+            <div class="step-num">04</div>
+            <h4>站別辨識</h4>
+            <p>側邊設跨距燈號，區分每一站的作業範圍。</p>
+          </div>
+          <div class="step">
+            <div class="step-num">05</div>
+            <h4>尾端疊板</h4>
+            <p>依配送路線順序進行疊板作業。</p>
+          </div>
+        </div>
+
+        <div class="sub-flow-title">冰塊子流程</div>
+        <div class="sub-flow-note">紅／藍／綠三規格，每箱4包；訂購&gt;4包時系統自動拆單。</div>
+        <div class="sub-flow">
+          <div class="fbox"><b>門市訂購</b>依規格下單，如紅冰6包</div>
+          <div class="arrow">→</div>
+          <div class="fbox"><b>系統拆單</b>&gt;4包拆為整箱＋零散包</div>
+          <div class="arrow">→</div>
+          <div class="fbox split">
+            <div class="opt"><b>整箱</b>自動裝籃，一籃4箱</div>
+            <div class="opt"><b>零散</b>由DPS理貨線產出</div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="fbox"><b>合併出貨</b>依訂單整合</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="side-panel">
+          <h3>名詞釋義</h3>
+          <table class="glossary">
+            <tr><td>DPS</td><td>電子標籤揀貨系統，此處為接力式理貨模式</td></tr>
+            <tr><td>海柔</td><td>料箱式AGV廠商，負責保管儲位到揀貨架位的自動補貨</td></tr>
+            <tr><td>流利式料架</td><td>靠重力／滾輪讓箱體自動前移的揀貨架，AGV由後端補貨</td></tr>
+            <tr><td>跨距燈號</td><td>側邊設置，用來區分每一站的作業範圍</td></tr>
+          </table>
+        </div>
+        <div class="side-panel">
+          <h3>關鍵參數</h3>
+          <table class="params">
+            <tr><td>揀貨架層數</td><td>2層（A類／B類）</td></tr>
+            <tr><td>AGV補貨觸發點</td><td>箱數 &lt; 3箱</td></tr>
+            <tr><td>冰塊規格</td><td>3種，每箱4包</td></tr>
+            <tr><td>自動裝籃容量</td><td>一籃4箱</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="synthesis">
+    <div class="eyebrow">跨溫層評估</div>
+    <h2>人力／空間／流程／成本</h2>
+    <table class="synth-table">
+      <tr><th>面向</th><th>低溫水類</th><th>冷凍</th></tr>
+      <tr>
+        <td>人力</td>
+        <td>站點固定播種取代找箱走動，機器人分攤搬運，估計降30–40%人力</td>
+        <td>AGV觸發補貨省去人工巡架整補；惟接力式理貨對單站效率敏感，需留意瓶頸站排班</td>
+      </tr>
+      <tr>
+        <td>空間</td>
+        <td>立鏢機器人動線＋shuttle暫存＋料盒自動倉，屬重度自動化設備，需評估樓高／動線條件</td>
+        <td>料箱式AGV庫區＋流利式料架需對應動線佈局，導入前需盤點既有廠房相容性</td>
+      </tr>
+      <tr>
+        <td>流程</td>
+        <td>關鍵在「依店別暫存到齊才整批出倉」，對系統判定邏輯與倉容規劃要求較高</td>
+        <td>A／B類依動銷分層補貨＋冰塊拆單自動裝籃，皆是降低人工判斷／分揀依賴的設計</td>
+      </tr>
+      <tr>
+        <td>成本</td>
+        <td>烏龜車 vs. 棧板堆疊，牽涉載具周轉率與末端裝卸相容性</td>
+        <td>整板／AGV混合補貨模式的成本效益，需視己方SKU動銷分布而定</td>
+      </tr>
+    </table>
+  </section>
+
+  <footer>
+    資料來源：週末現場走訪筆記（統昶冷鏈物流）。本文件為現場觀察整理，非正式導入評估。
+  </footer>
+
+</div>
+</body>
+</html>
